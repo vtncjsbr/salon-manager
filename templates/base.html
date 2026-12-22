@@ -5,11 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerenciador do salão</title>
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
 </head>
-<header>
-    {% include "navbar.html" %}
-</header>
 <body>
+    <header>
+        {% include "navbar.html" %}
+    </header>
     {% block content %}
     {% endblock %}
 </body>

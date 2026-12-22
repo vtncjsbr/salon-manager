@@ -1,0 +1,33 @@
+body {
+    margin: 0;
+    font-family: sans-serif;
+}
+
+.navbar {
+    display: flex;
+    justify-content: center;
+    margin: 12px 40px;
+    padding: 8px 0;
+    border: 1px solid #d5d3de;
+    border-radius: 10px;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(6, 120px);
+}
+
+.menu a {
+    padding: 12px 0;
+    text-align: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    color: #1c1b22;
+    border-bottom: 3px solid transparent;
+}
+
+.menu a.ativo {
+    color: #7a2e62;
+    border-bottom-color: #7a2e62;
+}
