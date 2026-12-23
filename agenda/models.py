@@ -67,7 +67,7 @@ class Appointment(models.Model):
         choices=SOURCE_CHOICES,
         default="manual"
     )
-    created_at = models.DateTimeField(auto_now_add=True, null=False) # Armazenar no utc do brasil
+    created_at = models.DateTimeField(auto_now_add=True, null=False)
     canceled_at = models.DateTimeField(null=True, blank=True)
 
 
@@ -101,7 +101,7 @@ WEEKDAY_CHOICES = [
     ("sabado", "Sábado"),
     ("domingo", "Domingo")
 ]
-class Workinghours(models.Model):
+class WorkingHour(models.Model):
     weekday = models.CharField(
         max_length=20,
         choices=WEEKDAY_CHOICES,
