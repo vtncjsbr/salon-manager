@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 # Create your models here.
 class Client(models.Model):
@@ -39,7 +40,7 @@ class Attendee(models.Model):
 
 
     def __str__(self):
-        return self.name
+        return f"{self.name}"
 
 # Primeiro vai ser armazenado no banco
 # Segundo é o que será mostrado no campo
@@ -72,7 +73,8 @@ class Appointment(models.Model):
 
 
     def __str__(self):
-        return f"""{self.attendee.name} -  {self.start_at} - {self.status}"""
+        comeco = timezone.localtime(self.start_at).strftime("%Y/%m/%d - %H:%M")
+        return f"""{self.attendee.name} -  {comeco} - {self.status}"""
 
     # Criar lógica para start_at e end_at estarem dentro
     # dos horários de WorkingHours
@@ -91,6 +93,9 @@ class ScheduleException(models.Model):
 
     # Criar lógica para que o start_time seja
     # sempre menor que o end_time
+
+    # Criar lógica para criar horários que não podem 
+    # bater com o mesmo horário que existe no WorkingHour
 
 
 # Primeiro vai ser armazenado no banco
@@ -112,4 +117,6 @@ class WorkingHour(models.Model):
 
 
     def __str__(self):
-        return f"{self.weekday} - {self.start_time} - {self.end_time}"
+        start = self.start_time.strftime("%H:%M")
+        end = self.end_time.strftime("%H:%M")
+        return f"{self.weekday} - {start} até {end}"
