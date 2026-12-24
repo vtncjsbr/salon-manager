@@ -1,5 +1,4 @@
 from django.db import models
-from agenda.models import Appointment
 
 # Create your models here.
 # Primeiro vai ser armazenado no banco
@@ -37,7 +36,7 @@ class Transaction(models.Model):
         max_length=18,
         choices=TYPE_CHOICES
     )
-    section = models.ForeignKey(Appointment, null=True, on_delete=models.PROTECT)
+    section = models.ForeignKey("agenda.Appointment", null=True, on_delete=models.PROTECT)
     description = models.CharField(max_length=255, null=False)
     expence = models.ForeignKey(ExpenseCategory, null=True, on_delete=models.PROTECT)
 

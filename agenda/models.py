@@ -1,5 +1,6 @@
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
+from finance.models import Transaction
 
 # Create your models here.
 class Client(models.Model):
@@ -71,6 +72,23 @@ class Appointment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, null=False)
     canceled_at = models.DateTimeField(null=True, blank=True)
 
+
+    def save(self, *args, **kwargs):
+        with transaction.atomic():  # salva os dois ou nenhum
+            super().save(*args, **kwargs)
+
+            if self.status == "concluido":
+                Transaction.objects.update_or_create(
+                    appointment=self,
+                    defaults={
+                        "type": "receita_corte",
+                        "amount": self.service.price,
+                        "date": self.start_at,
+                        "description": f"{self.attendee.name} - {self.service.name}"
+                    },
+                )
+            else:
+                Transaction.objects.filter(appointment=self).delete()
 
     def __str__(self):
         comeco = timezone.localtime(self.start_at).strftime("%Y/%m/%d - %H:%M")
