@@ -89,7 +89,7 @@ class Appointment(models.Model):
                     },
                 )
             else:
-                Transaction.objects.filter(appointment=self).delete()
+                Transaction.objects.filter(transaction=self).delete()
 
     def __str__(self):
         comeco = timezone.localtime(self.start_at).strftime("%Y/%m/%d - %H:%M")
