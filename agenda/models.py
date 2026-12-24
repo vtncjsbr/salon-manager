@@ -1,6 +1,7 @@
 from django.db import models, transaction
 from django.utils import timezone
 from finance.models import Transaction
+from datetime import timedelta
 
 # Create your models here.
 class Client(models.Model):
@@ -58,7 +59,7 @@ class Appointment(models.Model):
     attendee = models.ForeignKey(Attendee, null=False, on_delete=models.PROTECT)
     service = models.ForeignKey(Service, null=False, on_delete=models.PROTECT)
     start_at = models.DateTimeField(null=False)
-    end_at = models.DateTimeField(null=False) # Preencher sozinho com start_at + Service.duration_time
+    end_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(
         max_length=12,
         choices=STATUS_CHOICES,
@@ -74,8 +75,12 @@ class Appointment(models.Model):
 
 
     def save(self, *args, **kwargs):
+        """Create end_at automatically and create a register at Transaction table
+        
+        """
         comeco = timezone.localtime(self.start_at).strftime("%Y/%m/%d - %H:%M")
-        with transaction.atomic():  # salva os dois ou nenhum
+        self.end_at = self.start_at + timedelta(minutes=self.service.duration_time)
+        with transaction.atomic():
             super().save(*args, **kwargs)
 
             if self.status == "concluido":
