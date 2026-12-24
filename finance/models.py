@@ -36,10 +36,10 @@ class Transaction(models.Model):
         max_length=18,
         choices=TYPE_CHOICES
     )
-    section = models.ForeignKey("agenda.Appointment", null=True, on_delete=models.PROTECT)
+    transaction = models.ForeignKey("agenda.Appointment", null=True, on_delete=models.PROTECT)
     description = models.CharField(max_length=255, null=False)
     expence = models.ForeignKey(ExpenseCategory, null=True, on_delete=models.PROTECT)
 
 
     def __str__(self):
-        return f"{self.amount}"
+        return f"{self.description}"

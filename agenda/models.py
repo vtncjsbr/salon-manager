@@ -74,17 +74,18 @@ class Appointment(models.Model):
 
 
     def save(self, *args, **kwargs):
+        comeco = timezone.localtime(self.start_at).strftime("%Y/%m/%d - %H:%M")
         with transaction.atomic():  # salva os dois ou nenhum
             super().save(*args, **kwargs)
 
             if self.status == "concluido":
                 Transaction.objects.update_or_create(
-                    appointment=self,
+                    transaction=self,
                     defaults={
-                        "type": "receita_corte",
                         "amount": self.service.price,
                         "date": self.start_at,
-                        "description": f"{self.attendee.name} - {self.service.name}"
+                        "type": "receita_corte",
+                        "description": f"{self.attendee.name} - {self.service.name} - {comeco} - R${self.service.price}",
                     },
                 )
             else:
