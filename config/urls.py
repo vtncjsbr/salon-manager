@@ -21,6 +21,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('agenda.urls', namespace='agenda'))
+    path('', include('agenda.urls', namespace='agenda')),
+    path('finance/', include('finance.urls', namespace='finance'))
 ]
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

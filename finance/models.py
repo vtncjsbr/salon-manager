@@ -1,0 +1,46 @@
+from django.db import models
+from agenda.models import Appointment
+
+# Create your models here.
+# Primeiro vai ser armazenado no banco
+# Segundo é o que será mostrado no campo
+NAME_CHOICES = [
+    ("aluguel", "Aluguel"),
+    ("produtos", "Produtos"),
+    ("agua", "Água"),
+    ("energia", "Energia"),
+    ("outros", "Outros")
+]
+class ExpenseCategory(models.Model):
+    name = models.CharField(
+        max_length=10,
+        choices=NAME_CHOICES,
+        null=False
+    )
+
+
+    def __str__(self):
+        return f"{self.name}"
+
+
+# Primeiro vai ser armazenado no banco
+# Segundo é o que será mostrado no campo
+TYPE_CHOICES = [
+    ("receita_corte","Receita Corte"),
+    ("receita_consumo", "Receita Consumo"),
+    ("despesa", "Despesa")
+]
+class Transaction(models.Model):
+    amount = models.DecimalField(max_digits=8, decimal_places=3, null=False)
+    date = models.DateField(null=False)
+    type = models.CharField(
+        max_length=18,
+        choices=TYPE_CHOICES
+    )
+    section = models.ForeignKey(Appointment, null=True, on_delete=models.PROTECT)
+    description = models.CharField(max_length=255, null=False)
+    expence = models.ForeignKey(ExpenseCategory, null=True, on_delete=models.PROTECT)
+
+
+    def __str__(self):
+        return f"{self.amount}"

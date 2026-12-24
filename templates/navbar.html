@@ -3,9 +3,9 @@
         {% with pagina=request.resolver_match.url_name %}
         <a href="{% url 'agenda:homepage' %}" {% if pagina == 'homepage' %}class="ativo"{% endif %}>Início</a>
         <a href="{% url 'agenda:consulta_cortes' %}" {% if pagina == 'consulta_cortes' %}class="ativo"{% endif %}>Cortes</a>
-        <a href="{% url 'agenda:consulta_financeiro' %}" {% if pagina == 'consulta_financeiro' %}class="ativo"{% endif %}>Financeiro</a>
+        <a href="{% url 'finance:consulta_financeiro' %}" {% if pagina == 'consulta_financeiro' %}class="ativo"{% endif %}>Financeiro</a>
         <a href="{% url 'agenda:marcar_manualmente' %}" {% if pagina == 'marcar_manualmente' %}class="ativo"{% endif %}>Marcar corte</a>
-        <a href="{% url 'agenda:lancamento_financeiro' %}" {% if pagina == 'lancamento_financeiro' %}class="ativo"{% endif %}>Lançamentos</a>
+        <a href="{% url 'finance:lancamento_financeiro' %}" {% if pagina == 'lancamento_financeiro' %}class="ativo"{% endif %}>Lançamentos</a>
         <a href="">Configurações</a>
         {% endwith %}
     </div>

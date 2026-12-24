@@ -15,7 +15,7 @@ class Client(models.Model):
 class Service(models.Model):
     name = models.CharField(max_length=255, null=False)
     duration_time = models.IntegerField(null=False)
-    price = models.DecimalField(max_digits=5, decimal_places=2)
+    price = models.DecimalField(max_digits=5, decimal_places=2, null=False)
 
 
     def __str__(self):
