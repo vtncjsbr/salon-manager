@@ -74,12 +74,43 @@ class Appointment(models.Model):
     canceled_at = models.DateTimeField(null=True, blank=True)
 
 
+    def _calc_end_at(self):
+        """
+        Create end_at automatically 
+        """
+        self.end_at = self.start_at + timedelta(minutes=self.service.duration_time)
+
+    def _cancel_at(self):
+        """
+        Create autofill at canceled_at if status is cancelado or not
+        """
+        if self.status == "cancelado":
+            if self.canceled_at is None:
+                self.canceled_at = timezone.now()
+        else:
+            self.canceled_at = None
+
+    def _scheduled_to_completed(self):
+        """
+        Change status to concluido if end_at is past
+        """
+        if timezone.now() > self.end_at:
+            self.status = "concluido"
+
+    def _hour_in_workinghours(self):
+        # Criar lógica para start_at estar dentro
+        # dos horários de WorkingHours
+        pass
+
     def save(self, *args, **kwargs):
-        """Create end_at automatically and create a register at Transaction table
-        
+        """
+        Create a register at Transaction table
+        Run functions
         """
         comeco = timezone.localtime(self.start_at).strftime("%Y/%m/%d - %H:%M")
-        self.end_at = self.start_at + timedelta(minutes=self.service.duration_time)
+        self._cancel_at()
+        self._calc_end_at()
+        self._scheduled_to_completed()
         with transaction.atomic():
             super().save(*args, **kwargs)
 
@@ -99,15 +130,6 @@ class Appointment(models.Model):
     def __str__(self):
         comeco = timezone.localtime(self.start_at).strftime("%Y/%m/%d - %H:%M")
         return f"""{self.attendee.name} -  {comeco} - {self.status}"""
-
-    # Criar lógica para start_at e end_at estarem dentro
-    # dos horários de WorkingHours
-    
-    # Criar lógica para mudar o status de agendado para concluido
-    # quanto passar do horário de start_at
-
-    # Criar lógica para o canceled_at preencher com a data
-    # do momento atual quando status muda para cancelado
 
 
 class ScheduleException(models.Model):
