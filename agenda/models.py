@@ -6,6 +6,15 @@ from datetime import timedelta
 
 # Create your models here.
 class Client(models.Model):
+    """
+    Table to store people who contact the salon to schedule haircuts.
+
+    name = Name of the person making the contact
+    phone = WhatsApp phone number of the person who made the contact
+    created_at = Date and time of the first contact
+
+    It is used as the PK of the Attendee table, which is itself a PK in the Appointment table.
+    """
     name = models.CharField(max_length=255, null=False)
     phone = models.CharField(max_length=50, null=False)
     created_at = models.DateField(auto_now_add=True, null=False)
@@ -16,6 +25,15 @@ class Client(models.Model):
 
 
 class Service(models.Model):
+    """
+    Tabela to store the available haircuts
+
+    name = Name of the haircut
+    duration_time = Haircut duration
+    price = Haircut price
+
+    It is used as the PK of the Appointment table.
+    """
     name = models.CharField(max_length=255, null=False)
     duration_time = models.IntegerField(null=False)
     price = models.DecimalField(max_digits=5, decimal_places=2, null=False)
@@ -33,6 +51,15 @@ GENDERS_CHOICES = [
     ("no info", "No info")
 ]
 class Attendee(models.Model):
+    """
+    Table to store the person who will receive the haircut.
+
+    name = Name of the person receiving the haircut
+    client = FK to the Client table, linking an Attendee to a Client at all times
+    gender = Gender of the person receiving the haircut, defaults to 'no info'
+
+    It is used as the PK of the Appointment table.
+    """
     name = models.CharField(max_length=255, null=False)
     client = models.ForeignKey(Client, null=False, on_delete=models.PROTECT)
     gender = models.CharField(
@@ -57,6 +84,18 @@ SOURCE_CHOICES = [
     ("whatsapp", "Whatsapp")
 ]
 class Appointment(models.Model):
+    """
+    Table to store the appointment schedule.
+
+    attendee = FK to the Attendee table, used to retrieve information from Attendee and Client
+    service = FK to the Service table
+    start_at = Scheduled start time of the haircut
+    end_at = Appointment end time, automatically populated based on the selected service
+    status = Indicates whether the appointment is scheduled, canceled, or completed
+    source = Indicates whether the appointment was scheduled manually or through the WhatsApp bot
+    created_at = Date and time when the record was created
+    canceled_at = Date and time when the appointment was canceled; defaults to null 
+    """
     attendee = models.ForeignKey(Attendee, null=False, on_delete=models.PROTECT)
     service = models.ForeignKey(Service, null=False, on_delete=models.PROTECT)
     start_at = models.DateTimeField(null=False)
@@ -137,10 +176,19 @@ class Appointment(models.Model):
         else:
             Transaction.objects.filter(transaction=self).delete()
 
-    # Criar uma regra que um horário
-    # marcado não pode ter outro no mesmo horário.
-    # Um corte não pode ocupar o mesmo
-    # tempo que outro corte
+    def _restriction_hour(self):
+        """
+        Filter and prevent appointments from being booked for overlapping time slots.
+        """
+        # __lt significa "menor que" 
+        # __gt, "maior que"
+        conflito = Appointment.objects.filter(
+            start_at__lt=self.end_at,
+            end_at__gt=self.start_at
+        ).exclude(pk=self.pk).exclude(status="cancelado")
+
+        if conflito.exists():
+            raise ValidationError("Já existe um corte nesse horário")
 
     def clean(self):
         super().clean()
@@ -148,11 +196,9 @@ class Appointment(models.Model):
         if self.start_at and self.service_id:
             self._calc_end_at()
             self._hour_in_workinghours()
+            self._restriction_hour()
 
     def save(self, *args, **kwargs):
-        """
-        Run functions above
-        """
         try: 
             self.full_clean()
         except ValidationError as error:
@@ -173,18 +219,34 @@ class Appointment(models.Model):
 
 
 class ScheduleException(models.Model):
+    """
+    Table to store additional dates for haircut appointments.
+
+    date = Date when appointments become available
+    start_time = Time when appointments start
+    end_time = Time when appointments stop being available
+    """
     date = models.DateField(null=False)
     start_time = models.TimeField(null=False)
     end_time = models.TimeField(null=False)
 
 
     def _restriction_time(self):
+        """
+        Prevent the opening time from being later than the closing time.
+        """
         if self.start_time > self.end_time:
             raise ValidationError("Abertura deve ser menor que o fechamento")
 
     def _restriction_appointment(self):
+        """
+        Prevent a new date from being added if it already exists in either the WorkingHour or ScheduleException table.
+        """
         dias = {0: "segunda", 1: "terca", 2: "quarta", 3: "quinta", 4: "sexta", 5: "sabado", 6: "domingo"}
         dia = dias.get(self.date.weekday())
+
+        # Proibir dias novos baseado tanto em WorkingHour
+        # quanto em ScheduleException
 
         if dia not in WorkingHour.objects.values_list('weekday', flat=True):
             print('Dia diferente de WorkingHour, permitido')
@@ -220,6 +282,13 @@ WEEKDAY_CHOICES = [
     ("domingo", "Domingo")
 ]
 class WorkingHour(models.Model):
+    """
+    Table to store regular working days and hours.
+
+    weekday = Day of the week
+    start_time = Time when appointments become available
+    end_time = Time when appointments stop being available
+    """
     weekday = models.CharField(
         max_length=20,
         choices=WEEKDAY_CHOICES,
@@ -228,9 +297,6 @@ class WorkingHour(models.Model):
     )
     start_time = models.TimeField(null=False)
     end_time = models.TimeField(null=False)
-
-    # Tornar cada weekday um
-    # valor unico
 
 
     def __str__(self):
