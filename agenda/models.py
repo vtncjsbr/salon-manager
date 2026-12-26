@@ -1,5 +1,6 @@
 from django.db import models, transaction
 from django.utils import timezone
+from django.core.exceptions import ValidationError
 from finance.models import Transaction
 from datetime import timedelta
 
@@ -94,38 +95,73 @@ class Appointment(models.Model):
         """
         Change status to concluido if end_at is past
         """
-        if timezone.now() > self.end_at:
+        if timezone.now() > self.end_at and self.status == "agendado":
             self.status = "concluido"
 
     def _hour_in_workinghours(self):
-        # Criar lógica para start_at estar dentro
-        # dos horários de WorkingHours
-        pass
+        """
+        Raise errors if date or hour is invalid
+        """
+        dias = {3: "quinta", 4: "sexta", 5: "sabado", 6: "domingo"}
+
+        inicio = timezone.localtime(self.start_at)
+        fim = timezone.localtime(self.end_at)
+        dia = dias.get(inicio.weekday())
+
+        expediente = WorkingHour.objects.filter(weekday=dia).first()
+        # WorkingHour.objects.values_list('weekday', flat=True)
+
+        if expediente is None:  # não existe expediente
+            raise ValidationError("O salão não abre nesse dia.")
+
+        if inicio.time() < expediente.start_time or fim.time() > expediente.end_time:
+            raise ValidationError("Horário fora do expediente.")
+
+        if self.pk is None and self.start_at < timezone.now():
+            raise ValidationError("Não é possível agendar no passado.")
+
+    def _create_transaction(self):
+        """
+        Create or delete a register at Transaction table
+        """
+        comeco = timezone.localtime(self.start_at).strftime("%Y/%m/%d - %H:%M")
+        if self.status == "concluido":
+            Transaction.objects.update_or_create(
+                transaction=self,
+                defaults={
+                    "amount": self.service.price,
+                    "date": self.start_at,
+                    "type": "receita_corte",
+                    "description": f"{self.attendee.name} - {self.service.name} - {comeco} - R${self.service.price}",
+                },
+            )
+        else:
+            Transaction.objects.filter(transaction=self).delete()
+
+    def clean(self):
+        super().clean()
+
+        if self.start_at and self.service_id:
+            self._calc_end_at()
+            self._hour_in_workinghours()
 
     def save(self, *args, **kwargs):
         """
-        Create a register at Transaction table
-        Run functions
+        Run functions above
         """
-        comeco = timezone.localtime(self.start_at).strftime("%Y/%m/%d - %H:%M")
+        try: 
+            self.full_clean()
+        except ValidationError as error:
+            print(error)
+            raise
+
         self._cancel_at()
         self._calc_end_at()
         self._scheduled_to_completed()
         with transaction.atomic():
             super().save(*args, **kwargs)
-
-            if self.status == "concluido":
-                Transaction.objects.update_or_create(
-                    transaction=self,
-                    defaults={
-                        "amount": self.service.price,
-                        "date": self.start_at,
-                        "type": "receita_corte",
-                        "description": f"{self.attendee.name} - {self.service.name} - {comeco} - R${self.service.price}",
-                    },
-                )
-            else:
-                Transaction.objects.filter(transaction=self).delete()
+            self._create_transaction()
+            
 
     def __str__(self):
         comeco = timezone.localtime(self.start_at).strftime("%Y/%m/%d - %H:%M")
@@ -137,16 +173,43 @@ class ScheduleException(models.Model):
     start_time = models.TimeField(null=False)
     end_time = models.TimeField(null=False)
 
-    # Criar lógica para que o start_time seja
-    # sempre menor que o end_time
 
-    # Criar lógica para criar horários que não podem 
-    # bater com o mesmo horário que existe no WorkingHour
+    def _restriction_time(self):
+        if self.start_time > self.end_time:
+            raise ValidationError("Abertura deve ser menor que o fechamento")
+
+    def _restriction_appointment(self):
+        dias = {0: "segunda", 1: "terca", 2: "quarta", 3: "quinta", 4: "sexta", 5: "sabado", 6: "domingo"}
+        dia = dias.get(self.date.weekday())
+
+        if dia not in WorkingHour.objects.values_list('weekday', flat=True):
+            print('Dia diferente de WorkingHour, permitido')
+        else:
+            raise ValidationError(f"Data no dia {dia} não permitido")
+
+
+    def clean(self):
+        super().clean()
+
+        if self.start_time and self.end_time and self.date:
+            self._restriction_time()
+            self._restriction_appointment()
+        
+    def save(self, *args, **kwargs):
+        self.full_clean()
+
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.date} - {self.start_time} - {self.end_time}"
 
 
 # Primeiro vai ser armazenado no banco
 # Segundo é o que será mostrado no campo
 WEEKDAY_CHOICES = [
+    ("segunda", "Segunda-Feira"),
+    ("terca", "Terça-Feira"),
+    ("quarta", "Quarta-Feira"),
     ("quinta", "Quinta-Feira"),
     ("sexta", "Sexta-Feira"),
     ("sabado", "Sábado"),
@@ -160,6 +223,9 @@ class WorkingHour(models.Model):
     )
     start_time = models.TimeField(null=False)
     end_time = models.TimeField(null=False)
+
+    # Tornar cada weekday um
+    # valor unico
 
 
     def __str__(self):
