@@ -41,5 +41,10 @@ class Transaction(models.Model):
     expence = models.ForeignKey(ExpenseCategory, null=True, on_delete=models.PROTECT)
 
 
+    # Se selecionar expense, obrigatoriamente
+    # type vai ser despesa
+
+    # Se selecionar qualquer tipo de receita
+    # expence obrigatoriamente vai ser null
     def __str__(self):
         return f"{self.description}"
