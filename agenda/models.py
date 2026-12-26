@@ -102,16 +102,15 @@ class Appointment(models.Model):
         """
         Raise errors if date or hour is invalid
         """
-        dias = {3: "quinta", 4: "sexta", 5: "sabado", 6: "domingo"}
+        dias = {0: "segunda", 1: "terca", 2: "quarta", 3: "quinta", 4: "sexta", 5: "sabado", 6: "domingo"}
 
         inicio = timezone.localtime(self.start_at)
         fim = timezone.localtime(self.end_at)
         dia = dias.get(inicio.weekday())
 
-        expediente = WorkingHour.objects.filter(weekday=dia).first()
-        # WorkingHour.objects.values_list('weekday', flat=True)
+        expediente = WorkingHour.objects.filter(weekday=dia).first() 
 
-        if expediente is None:  # não existe expediente
+        if dia not in WorkingHour.objects.values_list('weekday', flat=True):  # não existe expediente
             raise ValidationError("O salão não abre nesse dia.")
 
         if inicio.time() < expediente.start_time or fim.time() > expediente.end_time:
@@ -219,7 +218,8 @@ class WorkingHour(models.Model):
     weekday = models.CharField(
         max_length=20,
         choices=WEEKDAY_CHOICES,
-        null=False
+        null=False,
+        unique=True
     )
     start_time = models.TimeField(null=False)
     end_time = models.TimeField(null=False)
