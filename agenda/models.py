@@ -137,6 +137,11 @@ class Appointment(models.Model):
         else:
             Transaction.objects.filter(transaction=self).delete()
 
+    # Criar uma regra que um horário
+    # marcado não pode ter outro no mesmo horário.
+    # Um corte não pode ocupar o mesmo
+    # tempo que outro corte
+
     def clean(self):
         super().clean()
 
