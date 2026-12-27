@@ -206,7 +206,6 @@ class Appointment(models.Model):
             raise
 
         self._cancel_at()
-        self._calc_end_at()
         self._scheduled_to_completed()
         with transaction.atomic():
             super().save(*args, **kwargs)

@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.exceptions import ValidationError
 
 # Create your models here.
 # Primeiro vai ser armazenado no banco
@@ -11,6 +12,11 @@ NAME_CHOICES = [
     ("outros", "Outros")
 ]
 class ExpenseCategory(models.Model):
+    """
+    Table to store types of expense
+
+    name = Names of expenses
+    """
     name = models.CharField(
         max_length=10,
         choices=NAME_CHOICES,
@@ -30,6 +36,16 @@ TYPE_CHOICES = [
     ("despesa", "Despesa")
 ]
 class Transaction(models.Model):
+    """
+    Table to store transactions like income or expense
+
+    amount = Quantity of the value, always positive
+    date = Date of when happened the transaction
+    type = Store the types of income or if is a expense
+    transaction = FK of table agenta.Appointment, if Transaction not from receita_corte then is NULL
+    description = Description about the transaction. Auto complete if is an Appointment
+    expense = FK of table ExpenseCategory. If type is not despesa, then NULL
+    """
     amount = models.DecimalField(max_digits=8, decimal_places=3, null=False)
     date = models.DateField(null=False)
     type = models.CharField(
@@ -38,13 +54,38 @@ class Transaction(models.Model):
     )
     transaction = models.ForeignKey("agenda.Appointment", null=True, on_delete=models.PROTECT)
     description = models.CharField(max_length=255, null=False)
-    expence = models.ForeignKey(ExpenseCategory, null=True, on_delete=models.PROTECT)
+    expense = models.ForeignKey(ExpenseCategory, null=True, on_delete=models.PROTECT)
 
 
-    # Se selecionar expense, obrigatoriamente
-    # type vai ser despesa
+    def _expense_blank(self):
+        """
+        Create rules to expense and type when is despesa
+        """
+        if self.expense:
+            self.type = 'despesa'
 
-    # Se selecionar qualquer tipo de receita
-    # expence obrigatoriamente vai ser null
+        if self.type == 'despesa' and self.expense is None:
+            raise ValidationError("Escolha a categoria de despesa")
+
+    def _income_blank(self):
+        """
+        Create autofill for expense to NULL if type is income
+        """
+        if self.type == 'receita_corte' or self.type == 'receita_consumo':
+            self.expense = None
+
+    def clean(self):
+        super().clean()
+
+        self._expense_blank()
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+
+        self._income_blank()
+
+        super().save(*args, **kwargs)
+
+        
     def __str__(self):
         return f"{self.description}"
