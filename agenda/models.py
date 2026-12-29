@@ -137,6 +137,22 @@ class Appointment(models.Model):
         if timezone.now() > self.end_at and self.status == "agendado":
             self.status = "concluido"
 
+    @classmethod
+    def complete_past_appointments(cls):
+        """
+        Update status from agendado to concluido if end_at is past comparing to now
+
+        It will be triggered via CRON on a Linux-based EC2 instance.
+        """
+        pendentes = cls.objects.filter(
+            status='agendado',
+            end_at__lt=timezone.now(),
+        )
+
+        for corte in pendentes:
+            corte.status = 'concluido'
+            corte.save()
+
     def _hour_in_workinghours(self):
         """
         Raise errors if date or hour is invalid
@@ -198,12 +214,8 @@ class Appointment(models.Model):
             self._hour_in_workinghours()
             self._restriction_hour()
 
-    def save(self, *args, **kwargs):
-        try: 
-            self.full_clean()
-        except ValidationError as error:
-            print(error)
-            raise
+    def save(self, *args, **kwargs): 
+        self.full_clean()
 
         self._cancel_at()
         self._scheduled_to_completed()

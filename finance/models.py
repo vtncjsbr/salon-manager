@@ -54,7 +54,7 @@ class Transaction(models.Model):
     )
     transaction = models.ForeignKey("agenda.Appointment", null=True, on_delete=models.PROTECT)
     description = models.CharField(max_length=255, null=False)
-    expense = models.ForeignKey(ExpenseCategory, null=True, on_delete=models.PROTECT)
+    expense = models.ForeignKey(ExpenseCategory, null=True, blank=True, on_delete=models.PROTECT)
 
 
     def _expense_blank(self):
