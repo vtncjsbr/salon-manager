@@ -14,7 +14,7 @@ async function carregarGrafico() {
     const totais = json.dados.map(item => item.total);
 
     new Chart(canvas, {
-        type: "pie",
+        type: "bar",
         data: {
             labels: dias,
             datasets: [{
