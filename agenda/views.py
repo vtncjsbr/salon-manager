@@ -3,7 +3,7 @@ from .models import Appointment
 from django.utils import timezone
 from datetime import timedelta
 from django.http import JsonResponse
-from django.db.models import Count
+from django.db.models import Count, Sum
 from django.db.models.functions import TruncDate
 
 # Create your views here.
@@ -17,7 +17,13 @@ def homepage(request):
         .select_related('attendee','service')
         .order_by('start_at')
     )
-    return render(request, "homepage.html", {'agendados': agendados})
+    valores = (
+        Appointment.objects
+        .filter(start_at__date__range=(quinta, domingo), status__in=["agendado","concluido"])
+        .select_related('service')
+        .order_by('start_at')
+    )
+    return render(request, "homepage.html", {'agendados': agendados, 'valores':valores})
 
 def semana_atual():
     """Retorna a quinta e o domingo da semana atual."""
@@ -28,7 +34,7 @@ def semana_atual():
     return quinta, domingo
 
 
-def homepage_grafico(request):
+def homepage_grafico_agendado(request):
     quinta, domingo = semana_atual()
 
     qtd_por_dia = (
@@ -43,6 +49,25 @@ def homepage_grafico(request):
         .order_by("dia")
     )
     return JsonResponse({"dados": list(qtd_por_dia)})
+
+def homepage_grafico_valores(request):
+    quinta, domingo = semana_atual()
+
+    valores_por_dia = (
+        Appointment.objects
+        .filter(
+            start_at__date__range=(quinta,domingo),
+            status__in=["agendado","concluido"]
+        )
+        .select_related('service')
+        .annotate(dia=TruncDate("start_at"))
+        .values('dia')
+        .annotate(total=Sum("service__price"))
+        .order_by('dia')
+    )
+    return JsonResponse({"dados": list(valores_por_dia)})
+
+#################################### consulta_cortes ####################################
 
 def consulta_cortes(requests):
     return render(requests, 'consulta_cortes.html')

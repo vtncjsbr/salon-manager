@@ -2,13 +2,14 @@
 {% load static %}
 
 {% block css %}
-    <link rel="stylesheet" href="{% static 'CSS/homepage.css' %}">
+    <link rel="stylesheet" href="{% static 'css/homepage.css' %}">
 {% endblock %}
 
 {% block content %}
+    <h1>Sessão de cortes da semana</h1>
     <div class="container-agendado">
         <div class="grafico-agendado">
-            <canvas id="grafico-semana" data-url="{% url 'agenda:homepage_grafico' %}"></canvas>
+            <canvas id="grafico-semana" data-url="{% url 'agenda:homepage_grafico_agendado' %}"></canvas>
         </div>
         <div class="caixa-agendados">
             <table>
@@ -16,7 +17,6 @@
                     <tr>
                         <th>Nome</th>
                         <th>Serviço</th>
-                        <th>Preço</th>
                         <th>Início</th>
                         <th>Fim</th>
                     </tr>
@@ -26,13 +26,42 @@
                         <tr>
                             <td>{{ corte.attendee.name }}</td>
                             <td>{{ corte.service.name }}</td>
-                            <td>R${{ corte.service.price }}</td>
                             <td>{{ corte.start_at|date:"d/m H:i" }}</td>
                             <td>{{ corte.end_at|date:"d/m H:i" }}</td>
                         </tr>
                     {% empty %}
                         <tr>
                             <td colspan="5">Nenhum corte agendado para esta semana.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h1>Sessão de valores da semana</h1>
+    <div class="container-valores">
+        <div class="grafico-valores">
+            <canvas id="grafico-valores" data-url="{% url 'agenda:homepage_grafico_valores' %}"></canvas>
+        </div>
+
+        <div class="caixa-valores">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Preço</th>
+                        <th>Início</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for corte in agendados %}
+                        <tr>
+                            <td>R$ {{ corte.service.price }}</td>
+                            <td> {{ corte.start_at|date:"d/m H:i" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="2">Não tem nenhum valor essa semana</td>
                         </tr>
                     {% endfor %}
                 </tbody>

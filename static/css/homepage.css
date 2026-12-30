@@ -1,5 +1,6 @@
-.caixa-agendados {
-    max-height: 100%;
+.caixa-agendados,
+.caixa-valores {
+    max-height: 350px;
     overflow-y: auto;
     margin-top: 20px;
     margin-right: 40px;
@@ -8,7 +9,8 @@
     flex: 1;
 }
 
-.caixa-agendados table {
+.caixa-agendados table,
+.caixa-valores table {
     width: 100%;
     border-collapse: collapse;
     font-size: 14px;
@@ -16,37 +18,44 @@
 }
 
 .caixa-agendados th,
-.caixa-agendados td {
+.caixa-agendados td,
+.caixa-valores th,
+.caixa-valores td {
     padding: 10px 12px;
     text-align: left;
 }
 
-.caixa-agendados th {
+.caixa-agendados th,
+.caixa-valores th {
     position: sticky;
     top: 0;
     background-color: #4a4952;
     color: #ffffff;
 }
 
-.caixa-agendados tbody tr:nth-child(odd) {
+.caixa-agendados tbody tr:nth-child(odd),
+.caixa-valores tbody tr:nth-child(odd) {
     background-color: #ffffff;
 }
 
-.caixa-agendados tbody tr:nth-child(even) {
+.caixa-agendados tbody tr:nth-child(even),
+.caixa-valores tbody tr:nth-child(even) {
     background-color: #f3f2f6;
 }
 
-.container-agendado {
+.container-agendado,
+.container-valores {
     display: flex;
     width: 100%;
     margin-top: 30px;
 }
 
-.grafico-agendado {
+.grafico-agendado,
+.grafico-valores {
     position: relative;
     flex: 1;
     min-width: 0;
-    height: 400px;
+    height: 350px;
     margin-top: 20px;
     margin-left: 40px;
     margin-right: 10px;
