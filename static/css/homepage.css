@@ -1,0 +1,46 @@
+.caixa-agendados {
+    max-height: 300px;
+    overflow-y: auto;
+    margin: 12px 40px;
+    border: 1px solid #d5d3de;
+    border-radius: 10px;
+    flex: 1;
+}
+
+.caixa-agendados table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    color: #1c1b22;
+}
+
+.caixa-agendados th,
+.caixa-agendados td {
+    padding: 10px 12px;
+    text-align: left;
+}
+
+.caixa-agendados th {
+    position: sticky;
+    top: 0;
+    background-color: #4a4952;
+    color: #ffffff;
+}
+
+.caixa-agendados tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+.caixa-agendados tbody tr:nth-child(even) {
+    background-color: #f3f2f6;
+}
+
+.container-agendado {
+    display: flex;
+    width: 100%;
+}
+
+.grafico-agendado {
+    flex: 1;
+    max-width: 500px;
+}

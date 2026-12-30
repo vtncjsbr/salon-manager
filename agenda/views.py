@@ -1,8 +1,48 @@
 from django.shortcuts import render
+from .models import Appointment
+from django.utils import timezone
+from datetime import timedelta
+from django.http import JsonResponse
+from django.db.models import Count
+from django.db.models.functions import TruncDate
 
 # Create your views here.
-def homepage(requests):
-    return render(requests, 'homepage.html')
+#################################### HOMEPAGE ####################################
+def homepage(request):
+    quinta, domingo = semana_atual()
+
+    agendados = (
+        Appointment.objects
+        .filter(start_at__date__range=(quinta, domingo), status="agendado")
+        .select_related('attendee','service')
+        .order_by('start_at')
+    )
+    return render(request, "homepage.html", {'agendados': agendados})
+
+def semana_atual():
+    """Retorna a quinta e o domingo da semana atual."""
+    hoje = timezone.localdate()
+    segunda = hoje - timedelta(days=hoje.weekday())
+    quinta = segunda + timedelta(days=3)
+    domingo = segunda + timedelta(days=6)
+    return quinta, domingo
+
+
+def homepage_grafico(request):
+    quinta, domingo = semana_atual()
+
+    qtd_por_dia = (
+        Appointment.objects
+        .filter(
+            start_at__date__range=(quinta, domingo),
+            status__in=['agendado','concluido'],
+        )
+        .annotate(dia=TruncDate("start_at"))       # tira a hora, deixa só a data
+        .values('dia')                         # agrupa por esse campo
+        .annotate(total=Count("id"))           # conta os cortes de cada grupo
+        .order_by("dia")
+    )
+    return JsonResponse({"dados": list(qtd_por_dia)})
 
 def consulta_cortes(requests):
     return render(requests, 'consulta_cortes.html')

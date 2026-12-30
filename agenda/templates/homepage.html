@@ -1,5 +1,48 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'CSS/homepage.css' %}">
+{% endblock %}
 
 {% block content %}
     <h1>Home Page</h1>
+    <div class="container-agendado">
+        <div class="grafico-agendado">
+            <canvas id="grafico-semana" data-url="{% url 'agenda:homepage_grafico' %}"></canvas>
+        </div>
+        <div class="caixa-agendados">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Serviço</th>
+                        <th>Preço</th>
+                        <th>Início</th>
+                        <th>Fim</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for corte in agendados %}
+                        <tr>
+                            <td>{{ corte.attendee.name }}</td>
+                            <td>{{ corte.service.name }}</td>
+                            <td>R${{ corte.service.price }}</td>
+                            <td>{{ corte.start_at|date:"d/m H:i" }}</td>
+                            <td>{{ corte.end_at|date:"d/m H:i" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">Nenhum corte agendado para esta semana.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/homepage.js' %}"></script>
 {% endblock %}
