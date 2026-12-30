@@ -6,12 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gerenciador do salão</title>
     <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+    {% block css %}
+    {% endblock %}
 </head>
 <body>
     <header>
         {% include "navbar.html" %}
     </header>
     {% block content %}
+    {% endblock %}
+
+    {% block js %}
     {% endblock %}
 </body>
 </html>
