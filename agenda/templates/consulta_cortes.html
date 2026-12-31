@@ -2,10 +2,62 @@
 {% load static %}
 
 {% block css %}
+<link rel="stylesheet" href="{% static 'css/consulta_cortes.css' %}">
 {% endblock %}
 
 {% block content %}
     <h1>Consulta Cortes</h1>
+    <form method="get">
+        {% for valor, rotulo in status_choices %}
+            <label>
+                <input type="checkbox" name="status" value="{{ valor }}" {% if valor in status_selecionados %}checked{% endif %}>
+                {{ rotulo }}
+            </label>
+        {% endfor %}
+        <button type="submit" name="filtrar" value="1">Filtrar</button>
+    </form>
+    <div class="consulta-detalhada">
+        <table>
+            <thead>
+                <tr>
+                    <th>Quem marco</th>
+                    <th>Telefone</th>
+                    <th>Quem vai cortar</th>
+                    <th>Gênero</th>
+                    <th>Corte</th>
+                    <th>Preço</th>
+                    <th>Começa</th>
+                    <th>Termina</th>
+                    <th>Status</th>
+                    <th>Fonte</th>
+                    <th>Quando criado</th>
+                    <th>Quando cancelado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for corte in consultas %}
+                    <tr>
+                        <td>{{ corte.attendee.client.name }}</td>
+                        <td>{{ corte.attendee.client.phone }}</td>
+                        <td>{{ corte.attendee.name }}</td>
+                        <td>{{ corte.attendee.gender }}</td>
+                        <td>{{ corte.service.name }}</td>
+                        <td>{{ corte.service.price }}</td>
+                        <td>{{ corte.start_at|date:"d/m H:i" }}</td>
+                        <td>{{ corte.end_at|date:"d/m H:i" }}</td>
+                        <td>{{ corte.status }}</td>
+                        <td>{{ corte.source }}</td>
+                        <td>{{ corte.created_at }}</td>
+                        <td>{{ corte.canceled_at }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="11">Não tem dados</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 {% endblock %}
 {% block js %}
 {% endblock %}

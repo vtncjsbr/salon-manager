@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from .models import Appointment
+from .models import Appointment, STATUS_CHOICES
 from django.utils import timezone
 from datetime import timedelta
 from django.http import JsonResponse
@@ -69,8 +69,29 @@ def homepage_grafico_valores(request):
 
 #################################### consulta_cortes ####################################
 
-def consulta_cortes(requests):
-    return render(requests, 'consulta_cortes.html')
+def consulta_cortes(request):
+    status_selecionados = request.GET.getlist("status")
+    if 'filtrar' in request.GET:
+        consultas = (
+            Appointment.objects
+            .select_related('attendee__client', 'service')
+            .order_by('-start_at')
+        )
+        
+        if status_selecionados:
+            consultas = consultas.filter(status__in=status_selecionados)
 
-def marcar_manualmente(requests):
-    return render(requests, 'marcar_manualmente.html')
+    else:
+        consultas = Appointment.objects.none()
+
+    contexto = {
+        'consultas': consultas,
+        'status_choices': STATUS_CHOICES,
+        'status_selecionados': status_selecionados
+    }
+    return render(request, 'consulta_cortes.html', contexto)
+
+#################################### marcar_manualmente ####################################
+
+def marcar_manualmente(request):
+    return render(request, 'marcar_manualmente.html')
