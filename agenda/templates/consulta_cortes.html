@@ -7,13 +7,47 @@
 
 {% block content %}
     <h1>Consulta Cortes</h1>
+    {{ pessoas|json_script:"dados-pessoas" }}
     <form method="get">
-        {% for valor, rotulo in status_choices %}
-            <label>
-                <input type="checkbox" name="status" value="{{ valor }}" {% if valor in status_selecionados %}checked{% endif %}>
-                {{ rotulo }}
+        <div class="form-status">
+            {% for valor, rotulo in status_choices %}
+                <label>
+                    <input type="checkbox" name="status" value="{{ valor }}" 
+                    {% if valor in status_selecionados %}checked{% endif %}>
+                    {{ rotulo }}
+                </label>
+            {% endfor %}
+        </div>
+        <div class="form-source">
+            {% for valor, rotulo in source_choices %}
+                <label>
+                    <input type="checkbox" name="source" value="{{ valor }}"
+                    {% if valor in source_selecionados %}checked{% endif %}>
+                    {{ rotulo }}
+                </label>
+            {% endfor %}
+        </div>
+        <div class="form-gender">
+            {% for valor, rotulo in gender_choices %}
+                <label>
+                    <input type="checkbox" name="gender" value="{{ valor }}"
+                    {% if valor in gender_selecionados %}checked{% endif %}>
+                    {{ rotulo }}
+                </label>
+            {% endfor %}
+        </div>
+        <div class="form-data">
+            <label>De <input type="date" name="data_inicio" value="{{ data_inicio }}"></label>
+            <label>Até <input type="date" name="data_fim" value="{{ data_final }}"></label>
+        </div>
+        <div class="form-nomes">
+            <label>Quem marcou
+                <input type="text" name="client_name" value="{{ client_name }}">
             </label>
-        {% endfor %}
+            <label>Quem vai cortar
+                <input type="text" name="attendee_name" value="{{ attendee_name }}">
+            </label>
+        </div>
         <button type="submit" name="filtrar" value="1">Filtrar</button>
     </form>
     <div class="consulta-detalhada">
@@ -59,5 +93,6 @@
         </table>
     </div>
 {% endblock %}
+
 {% block js %}
 {% endblock %}

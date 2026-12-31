@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from .models import Appointment, STATUS_CHOICES
+from .models import Appointment, Attendee, STATUS_CHOICES, SOURCE_CHOICES, GENDERS_CHOICES 
 from django.utils import timezone
 from datetime import timedelta
 from django.http import JsonResponse
@@ -26,7 +26,9 @@ def homepage(request):
     return render(request, "homepage.html", {'agendados': agendados, 'valores':valores})
 
 def semana_atual():
-    """Retorna a quinta e o domingo da semana atual."""
+    """
+    Retorna a quinta e o domingo da semana atual.
+    """
     hoje = timezone.localdate()
     segunda = hoje - timedelta(days=hoje.weekday())
     quinta = segunda + timedelta(days=3)
@@ -71,6 +73,17 @@ def homepage_grafico_valores(request):
 
 def consulta_cortes(request):
     status_selecionados = request.GET.getlist("status")
+    source_selecionados = request.GET.getlist("source")
+    gender_selecionados = request.GET.getlist("gender")
+    data_inicio = request.GET.get("data_inicio")
+    data_final = request.GET.get("data_final")
+    client_name = request.GET.get("client_name", "").strip()
+    attendee_name = request.GET.get("attendee_name", "").strip()
+
+    pessoas = list(
+        Attendee.objects.values('id', 'name', 'client_id', 'client__name')
+    )
+
     if 'filtrar' in request.GET:
         consultas = (
             Appointment.objects
@@ -81,13 +94,44 @@ def consulta_cortes(request):
         if status_selecionados:
             consultas = consultas.filter(status__in=status_selecionados)
 
+        if source_selecionados:
+            consultas = consultas.filter(source__in=source_selecionados)
+
+        if gender_selecionados:
+            consultas = consultas.filter(attendee__gender__in=gender_selecionados)
+
+        if data_inicio:
+            consultas = consultas.filter(
+                start_at__date__gte=data_inicio
+            )
+        if data_final:
+            consultas = consultas.filter(
+                start_at__date__lte=data_final
+            )
+
+        if client_name:
+            # __unaccent__icontains = nao diferencia acentos e maiusculo/minusculo
+            consultas = consultas.filter(attendee__client__name__unaccent__icontains=client_name)
+        if attendee_name:
+            # __unaccent__icontains = nao diferencia acentos e maiusculo/minusculo
+            consultas = consultas.filter(attendee__name__unaccent__icontains=attendee_name)
+    
     else:
         consultas = Appointment.objects.none()
 
     contexto = {
         'consultas': consultas,
         'status_choices': STATUS_CHOICES,
-        'status_selecionados': status_selecionados
+        'source_choices': SOURCE_CHOICES,
+        'gender_choices': GENDERS_CHOICES,
+        'data_inicio': data_inicio,
+        'data_final': data_final,
+        'gender_selecionados': gender_selecionados,
+        'source_selecionados': source_selecionados,
+        'status_selecionados': status_selecionados,
+        'client_name': client_name,
+        'attendee_name': attendee_name,
+        'pessoas': pessoas
     }
     return render(request, 'consulta_cortes.html', contexto)
 

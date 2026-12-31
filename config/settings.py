@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.postgres', # Adicionado por conta do "__unaccent__icontains" no views
     'agenda',
     'finance'
 ]
