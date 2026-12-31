@@ -19,10 +19,13 @@ O projeto busca resolver esse problema e reunir em um só lugar:
 Os cortes, os gastos e as receitas são registrados manualmente pela própria cabeleireira.
 
 - [ ] Modelagem do banco de dados (criar um audit log e uma tabela para o bot do WhatsApp)
-- [x] Cadastros pelo Django Admin
-- [ ] Regras de negócio nas tabelas do banco de dados
-- [ ] Telas de agendamento e consulta de cortes
-- [ ] Telas de lançamento e consulta financeira
+- [X] ~~Cadastros pelo Django Admin~~
+- [X] ~~Regras de negócio nas tabelas do banco de dados~~
+- [X] ~~Tela de Homepage~~
+- [ ] Tela de consulta de cortes
+- [ ] Tela de agendamento de cortes
+- [ ] Tela consulta financeira
+- [ ] Tela de lançamento financeiro
 - [ ] Tela de login (apenas a cabeleireira terá acesso ao site)
 - [ ] Views dos apps
 
@@ -38,10 +41,10 @@ A ideia atual é hospedar a aplicação e o banco de dados na mesma instância E
 
 ## Tecnologias
 
-| Área | Tecnologia |
-|---|---|
-| Back-end | Python e Django 5.2 |
-| Banco de dados | PostgreSQL |
-| Front-end | HTML, CSS e JavaScript |
-| Infraestrutura (planejada) | AWS EC2 e S3 |
-| Versionamento | Git e GitHub |
+| Área                      | Tecnologia             |
+| -------------------------- | ---------------------- |
+| Back-end                   | Python e Django 5.2    |
+| Banco de dados             | PostgreSQL             |
+| Front-end                  | HTML, CSS e JavaScript |
+| Infraestrutura (planejada) | AWS EC2 e S3           |
+| Versionamento              | Git e GitHub           |
