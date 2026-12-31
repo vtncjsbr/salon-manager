@@ -52,7 +52,7 @@ class Transaction(models.Model):
         max_length=18,
         choices=TYPE_CHOICES
     )
-    transaction = models.ForeignKey("agenda.Appointment", null=True, on_delete=models.PROTECT)
+    transaction = models.ForeignKey("agenda.Appointment", null=True, blank=True, on_delete=models.PROTECT)
     description = models.CharField(max_length=255, null=False)
     expense = models.ForeignKey(ExpenseCategory, null=True, blank=True, on_delete=models.PROTECT)
 
@@ -67,6 +67,20 @@ class Transaction(models.Model):
         if self.type == 'despesa' and self.expense is None:
             raise ValidationError("Escolha a categoria de despesa")
 
+    def _transaction_expense(self):
+        """
+        Create rule for transaction to be invalid if type == despesa and transaction is not None
+        """
+        if self.type == 'despesa' and self.transaction != None:
+            raise ValidationError("Não pode ter um corte como despesa")
+
+    def _transaction_consumption(self):
+        """
+        Create rule for transaction to be invalid if type == receita_consumo and transaction is not None
+        """
+        if self.type == 'receita_consumo' and self.transaction != None:
+            raise ValidationError("Não pode ter um corte como receita de consumo")
+
     def _income_blank(self):
         """
         Create autofill for expense to NULL if type is income
@@ -78,6 +92,8 @@ class Transaction(models.Model):
         super().clean()
 
         self._expense_blank()
+        self._transaction_expense()
+        self._transaction_consumption()
 
     def save(self, *args, **kwargs):
         self.full_clean()
