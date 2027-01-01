@@ -2,10 +2,64 @@
 {% load static %}
 
 {% block css %}
+<link rel="stylesheet" href="{% static 'css/consulta_financeiro.css' %}">
 {% endblock %}
 
 {% block content %}
-    <h1>Consulta Financeiro</h1>
+    <div class="resumo-receita-despesa">
+        RESUMO
+        <form method="get">
+            <label>De <input type="date" name="data_inicio_resumo" value=""></label>
+            <label>Até <input type="date" name="data_final_resumo" value=""></label>
+            <button type="submit" name="filtrar_resumo" value="2">Filtrar</button>
+        </form>
+        <div class="despesa-receita-resumo">
+            <p>Valor despesa: R$</p>
+            <p>Valor receita: R$</p>
+        </div>
+    </div>
+    -------------------------------------------------------------------------------------
+    <form method="get">
+        <div class="form-data">
+            <label>De <input type="date" name="data_inicio" value="{{ data_inicio }}"></label>
+            <label>Até <input type="date" name="data_fim" value="{{ data_final }}"></label>
+        </div>
+        <div class="form-tipo">
+            <label>
+                <input type="checkbox" name="tipo" value="{{ tipo }}">
+            </label>
+        </div>
+        <button type="submit" name="filtrar" value="1">Filtrar</button>
+    </form>
+    <div class="consulta-detalhada">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Valor</th>
+                    <th>Data</th>
+                    <th>Descrição</th>
+                    <th>Categoria Despesa</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for registro in consultas %}
+                    <tr>
+                        <td>{{ registro.type }}</td>
+                        <td>{{ registro.amount }}</td>
+                        <td>{{ registro.date }}</td>
+                        <td>{{ registro.description }}</td>
+                        <td>{{ registro.expense }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">Sem valor disponível</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 {% endblock %}
+
 {% block js %}
 {% endblock %}
