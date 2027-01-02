@@ -8,15 +8,13 @@
 {% block content %}
     <div class="resumo-receita-despesa">
         RESUMO
-        <form method="get">
-            <label>De <input type="date" name="data_inicio_resumo" value=""></label>
-            <label>Até <input type="date" name="data_final_resumo" value=""></label>
-            <button type="submit" name="filtrar_resumo" value="2">Filtrar</button>
+        <form id="form-resumo" data-url="{% url 'finance:resumo_receita_despesa' %}">
+            <label>De <input type="date" name="data_inicio_resumo"></label>
+            <label>Até <input type="date" name="data_final_resumo"></label>
+            <button type="submit">Filtrar</button>
         </form>
-        <div class="despesa-receita-resumo">
-            <p>Valor despesa: R$</p>
-            <p>Valor receita: R$</p>
-        </div>
+        <p>Valor receita: R$ <span id="valor-receita">0</span></p>
+        <p>Valor despesa: R$ <span id="valor-despesa">0</span></p>
     </div>
     -------------------------------------------------------------------------------------
     <form method="get">
@@ -62,4 +60,5 @@
 {% endblock %}
 
 {% block js %}
+<script src="{% static 'js/consulta_financeiro.js' %}"></script>
 {% endblock %}
